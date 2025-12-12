@@ -52,7 +52,6 @@ class TransactionViaFileConsumer implements CommandLineRunner {
                         processor.process(key, tx); // send typed object to processor
                     } catch (Exception ex) {
                         log.error("Failed to parse transaction {}: {}", key, ex.getMessage(), ex);
-                        // optional: send to dead-letter handler or processor.processInvalid(...)
                         processor.processInvalid(key, payload, ex);
                     }
 
