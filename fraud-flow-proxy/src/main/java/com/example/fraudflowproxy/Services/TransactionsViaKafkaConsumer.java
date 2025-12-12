@@ -19,8 +19,9 @@ class TransactionsViaKafkaConsumer {
 
     @KafkaListener(topics = "${spring.kafka.topic.name}", groupId = "${spring.kafka.consumer.group-id}")
     public void consume(ConsumerRecord<String, String> record) {
+        log.debug("Received record: {}", record.value());
         String payload = record.value();
         log.info("Received message: {}", payload);
-        transactionsProcessor.process(payload);
+//        transactionsProcessor.process(payload);
     }
 }
