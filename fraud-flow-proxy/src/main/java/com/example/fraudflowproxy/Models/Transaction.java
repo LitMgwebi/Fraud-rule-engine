@@ -10,8 +10,8 @@ import java.time.Instant;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-public class TransactionEvent {
-    private Long transactionId;
+public class Transaction {
+    private String transactionId;
     private String accountId;
     private String customerId;
     private BigDecimal amount;

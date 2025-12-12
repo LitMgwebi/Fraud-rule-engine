@@ -8,7 +8,7 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @NoArgsConstructor
 public class Merchant {
-    private String id;
+    private String merchantId;
     private String name;
     private String category;
     private String city;
