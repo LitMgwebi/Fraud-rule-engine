@@ -8,14 +8,21 @@ import java.math.BigDecimal;
 import java.time.Instant;
 
 @Data
-@AllArgsConstructor
 @NoArgsConstructor
+@AllArgsConstructor
 public class Transaction {
-    private String transactionId;
+    private String transactionId;   // JSON uses "txn-####"
     private String accountId;
     private String customerId;
     private BigDecimal amount;
     private String currency;
     private Instant timestamp;
     private Merchant merchant;
+    private Normalized normalized;
+    private Customer customer;
+    private Account account;
+    private Object rawPayload;
+    private String origin;
+    private Enrichment enrichment;
+    private Audit audit;
 }

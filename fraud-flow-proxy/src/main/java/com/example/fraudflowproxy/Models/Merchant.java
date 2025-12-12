@@ -5,10 +5,10 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 @Data
-@AllArgsConstructor
 @NoArgsConstructor
+@AllArgsConstructor
 public class Merchant {
-    private String merchantId;
+    private String id;
     private String name;
     private String category;
     private String city;
