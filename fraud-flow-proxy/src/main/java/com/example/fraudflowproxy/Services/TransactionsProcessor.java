@@ -24,16 +24,16 @@ public class TransactionsProcessor {
     private final KafkaTemplate<String, String> kafkaTemplate;
 
     // topics (can be overridden via config / env)
-    @Value("${app.topic.rule1:flagged.rule1}")
+    @Value("${app.topic.rule1:flagged.high-value}")
     private String topicRule1;
 
-    @Value("${app.topic.rule2:flagged.rule2}")
+    @Value("${app.topic.rule2:flagged.large-electronics}")
     private String topicRule2;
 
-    @Value("${app.topic.rule3:flagged.rule3}")
+    @Value("${app.topic.rule3:flagged.merchant-risk}")
     private String topicRule3;
 
-    @Value("${app.topic.deadletter:transactions.deadletter}")
+    @Value("${app.topic.dead-letter:transactions.dead-letter}")
     private String topicDeadLetter;
 
     public TransactionsProcessor(ObjectMapper objectMapper, KafkaTemplate<String, String> kafkaTemplate) {
