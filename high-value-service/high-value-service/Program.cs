@@ -18,15 +18,6 @@ await SpringConfigLoader.LoadAsync(
 );
 
 builder.Services.AddControllers();
-var inputTopic = builder.Configuration["app:topic:input"];
-var threshold = builder.Configuration["app:rule:threshold:amount"];
-var flag = builder.Configuration["app:topic:flagged"];
-
-Console.WriteLine("==== SPRING CONFIG TEST ====");
-Console.WriteLine($"INPUT TOPIC   = {inputTopic}");
-Console.WriteLine($"THRESHOLD     = {threshold}");
-Console.WriteLine($"FLAG     = {flag}");
-Console.WriteLine("============================");
 
 var app = builder.Build();
 
