@@ -1,9 +1,32 @@
+using high_value_service.Configurations;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
+
+builder.Configuration.AddJsonFile("appsettings.json", optional: true);
+var configServerUrl = builder.Configuration["ConfigServer:Url"] ?? "http://localhost:8050";
+
+await SpringConfigLoader.LoadAsync(
+    builder.Configuration,
+    appName: "high-value-service",
+    profile: "default",
+    configServerUrl
+);
+
+builder.Services.AddControllers();
+var inputTopic = builder.Configuration["app:topic:input"];
+var threshold = builder.Configuration["app:rule:threshold:amount"];
+var flag = builder.Configuration["app:topic:flagged"];
+
+Console.WriteLine("==== SPRING CONFIG TEST ====");
+Console.WriteLine($"INPUT TOPIC   = {inputTopic}");
+Console.WriteLine($"THRESHOLD     = {threshold}");
+Console.WriteLine($"FLAG     = {flag}");
+Console.WriteLine("============================");
 
 var app = builder.Build();
 
@@ -16,29 +39,6 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
-var summaries = new[]
-{
-    "Freezing", "Bracing", "Chilly", "Cool", "Mild", "Warm", "Balmy", "Hot", "Sweltering", "Scorching"
-};
-
-app.MapGet("/weatherforecast", () =>
-    {
-        var forecast = Enumerable.Range(1, 5).Select(index =>
-                new WeatherForecast
-                (
-                    DateOnly.FromDateTime(DateTime.Now.AddDays(index)),
-                    Random.Shared.Next(-20, 55),
-                    summaries[Random.Shared.Next(summaries.Length)]
-                ))
-            .ToArray();
-        return forecast;
-    })
-    .WithName("GetWeatherForecast")
-    .WithOpenApi();
+app.MapControllers();
 
 app.Run();
-
-record WeatherForecast(DateOnly Date, int TemperatureC, string? Summary)
-{
-    public int TemperatureF => 32 + (int)(TemperatureC / 0.5556);
-}
