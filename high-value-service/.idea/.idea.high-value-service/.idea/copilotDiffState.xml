@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="CopilotDiffPersistence">
+    <option name="pendingDiffs">
+      <map>
+        <entry key="$PROJECT_DIR$/high-value-service/Models/Account.cs">
+          <value>
+            <PendingDiffInfo>
+              <option name="filePath" value="$PROJECT_DIR$/high-value-service/Models/Account.cs" />
+              <option name="originalContent" value="namespace high_value_service.Models;&#10;&#10;public class Account&#10;{&#10;    public decimal Balance { get; set; }&#10;    public string Status { get; set; } = default!;&#10;}" />
+              <option name="updatedContent" value="namespace high_value_service.Models;&#10;&#10;public class Account&#10;{&#10;    public decimal Balance { get; set; }&#10;    public string Status { get; set; } = default!;&#10;}" />
+            </PendingDiffInfo>
+          </value>
+        </entry>
+        <entry key="$PROJECT_DIR$/high-value-service/Models/TransactionEvent.cs">
+          <value>
+            <PendingDiffInfo>
+              <option name="filePath" value="$PROJECT_DIR$/high-value-service/Models/TransactionEvent.cs" />
+              <option name="originalContent" value="namespace high_value_service.Models;&#10;&#10;public class TransactionEvent&#10;{&#10;    public string? TransactionId { get; set; } = null;&#10;    public string? AccountId { get; set; } = null;&#10;    public string? CustomerId { get; set; } = null;&#10;    public decimal Amount { get; set; }&#10;    public string? Currency { get; set; } = null;&#10;    public DateTime Timestamp { get; set; }&#10;&#10;    public Account? Account { get; set; } = null;&#10;    public Merchant? Merchant { get; set; } = null;&#10;    public Customer? Customer { get; set; } = null;&#10;}" />
+              <option name="updatedContent" value="namespace high_value_service.Models;&#10;&#10;public class TransactionEvent&#10;{&#10;    public string? TransactionId { get; set; } = null;&#10;    public string? AccountId { get; set; } = null;&#10;    public string? CustomerId { get; set; } = null;&#10;    public decimal Amount { get; set; }&#10;    public string? Currency { get; set; } = null;&#10;    public DateTime Timestamp { get; set; }&#10;&#10;    public Account? Account { get; set; } = null;&#10;    public Merchant? Merchant { get; set; } = null;&#10;    public Customer? Customer { get; set; } = null;&#10;}" />
+            </PendingDiffInfo>
+          </value>
+        </entry>
+      </map>
+    </option>
+  </component>
+</project>
