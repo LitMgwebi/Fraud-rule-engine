@@ -1,5 +1,6 @@
 package com.example.fraudflowproxy.Services;
 
+import com.example.fraudflowproxy.Models.RuleInfo;
 import com.example.fraudflowproxy.Models.Transaction;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.slf4j.Logger;
@@ -24,16 +25,16 @@ public class TransactionsProcessor {
     private final KafkaTemplate<String, String> kafkaTemplate;
 
     // topics (can be overridden via config / env)
-    @Value("${app.topic.rule1:flagged.high-value}")
+    @Value("${app.topic.rule1}")
     private String topicRule1;
 
-    @Value("${app.topic.rule2:flagged.large-electronics}")
+    @Value("${app.topic.rule2}")
     private String topicRule2;
 
-    @Value("${app.topic.rule3:flagged.merchant-risk}")
+    @Value("${app.topic.rule3}")
     private String topicRule3;
 
-    @Value("${app.topic.dead-letter:transactions.dead-letter}")
+    @Value("${app.topic.dead-letter}")
     private String topicDeadLetter;
 
     public TransactionsProcessor(ObjectMapper objectMapper, KafkaTemplate<String, String> kafkaTemplate) {
@@ -42,7 +43,7 @@ public class TransactionsProcessor {
     }
 
     public void process(String key, Transaction tx){
-        log.info("Processing transaction {} for account {}", tx.getTransactionId(), tx.getAccountId());
+//        log.info("Processing transaction {} for account {}", tx.getTransactionId(), tx.getAccountId());
 
         // ===============================
         // RULE 1: High-Value Transaction
@@ -57,8 +58,14 @@ public class TransactionsProcessor {
 
                 log.warn("[RULE:HIGH_VALUE_LOW_STAR] Transaction {} flagged: {}", tx.getTransactionId(), reason);
 
-                // route to dedicated rule1 topic
-                routeTo(topicRule1, key, tx, "HIGH_VALUE_LOW_STAR", reason);
+                RuleInfo rule = new RuleInfo(
+                        "HIGH_VALUE_LOW_STAR",
+                        1,
+                        "HIGH",
+                        "Low-star customer making high-value transaction"
+                );
+
+                routeTo(topicRule1, key, tx, rule, reason);
             }
         } catch (Exception ex) {
             log.error("Error evaluating Rule1 for {}: {}", tx.getTransactionId(), ex.getMessage(), ex);
@@ -84,7 +91,13 @@ public class TransactionsProcessor {
                         tx.getAmount(),
                         tx.getMerchant().getName());
 
-                routeTo(topicRule2, key, tx, "MERCHANT_ELECTRONICS", reason);
+                RuleInfo rule = new RuleInfo(
+                        "MERCHANT_ELECTRONICS",
+                        1,
+                        "HIGH",
+                        "Merchant making large electronics purchase"
+                );
+                routeTo(topicRule2, key, tx, rule, reason);
             }
         } catch (Exception ex) {
             log.error("Error evaluating Rule2 for {}: {}", tx.getTransactionId(), ex.getMessage(), ex);
@@ -104,7 +117,13 @@ public class TransactionsProcessor {
                         tx.getMerchant().getRiskScore(),
                         tx.getTransactionId());
 
-                routeTo(topicRule3, key, tx, "MERCHANT_RISK", reason);
+                RuleInfo rule = new RuleInfo(
+                        "MERCHANT_RISK",
+                        1,
+                        "HIGH",
+                        "Merchant with high risk score"
+                );
+                routeTo(topicRule3, key, tx, rule, reason);
             }
         } catch (Exception ex) {
             log.error("Error evaluating Rule3 for {}: {}", tx.getTransactionId(), ex.getMessage(), ex);
@@ -172,7 +191,7 @@ public class TransactionsProcessor {
      *   "flaggedAt": "2025-12-12T12:34:56Z"
      * }
      */
-    private void routeTo(String topic, String key, Transaction tx, String rule, String reason) {
+    private void routeTo(String topic, String key, Transaction tx, RuleInfo rule, String reason) {
         try {
             Map<String, Object> wrapper = new HashMap<>();
             wrapper.put("transaction", tx);

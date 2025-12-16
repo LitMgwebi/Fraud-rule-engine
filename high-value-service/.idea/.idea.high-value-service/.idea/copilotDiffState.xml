@@ -3,15 +3,6 @@
   <component name="CopilotDiffPersistence">
     <option name="pendingDiffs">
       <map>
-        <entry key="$PROJECT_DIR$/high-value-service/Models/Account.cs">
-          <value>
-            <PendingDiffInfo>
-              <option name="filePath" value="$PROJECT_DIR$/high-value-service/Models/Account.cs" />
-              <option name="originalContent" value="namespace high_value_service.Models;&#10;&#10;public class Account&#10;{&#10;    public decimal Balance { get; set; }&#10;    public string Status { get; set; } = default!;&#10;}" />
-              <option name="updatedContent" value="namespace high_value_service.Models;&#10;&#10;public class Account&#10;{&#10;    public decimal Balance { get; set; }&#10;    public string Status { get; set; } = default!;&#10;}" />
-            </PendingDiffInfo>
-          </value>
-        </entry>
         <entry key="$PROJECT_DIR$/high-value-service/Models/TransactionEvent.cs">
           <value>
             <PendingDiffInfo>

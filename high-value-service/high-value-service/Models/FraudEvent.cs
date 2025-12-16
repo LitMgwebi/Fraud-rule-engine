@@ -7,6 +7,6 @@ public class FraudEvent
     public int EventVersion { get; set; }
     public DateTime OccurredAt { get; set; }
     public string? Source { get; set; } = null;
-    public RuleInfo? Rule { get; set; } = null;
+    public Rule? Rule { get; set; } = null;
     public TransactionEvent? Transaction { get; set; } = null;
 }
