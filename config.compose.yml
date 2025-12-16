@@ -1,0 +1,25 @@
+services:
+  config-server:
+    build:
+      context: ./fraud-engine-config-server
+    image: config-server
+    container_name: config-server
+    ports:
+      - "8050:8050"
+    healthcheck:
+      test: [ "CMD", "curl", "-f", "http://localhost:8050/actuator/health" ]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    volumes:
+      - ${HOME}/source/Projects/S1-Project/fraud-engine-config-repo:/engineRepo
+    environment:
+      REPO_URI: file:/engineRepo
+    networks:
+      - shared
+
+networks:
+  shared:
+    driver: bridge
+    external: true
+    name: engine-shared

@@ -1,0 +1,55 @@
+services:
+
+  fraud-flow-proxy:
+    build:
+      context: ./fraud-flow-proxy
+    image: fraud-flow-proxy
+    container_name: fraud-flow-proxy
+    ports:
+      - "8020:8020"
+    healthcheck:
+      test: [ "CMD", "curl", "-f", "http://localhost:8020/actuator/health" ]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    depends_on:
+      config-server:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: file-producer
+      CONFIG_URI: http://config-server:8050
+    networks:
+      - shared
+
+  high-value-service:
+    build:
+      context: ./high-value-service
+    image: high-value-service
+    container_name: high-value-service
+    ports:
+      - "8010:8010"
+    healthcheck:
+      test: [ "CMD", "curl", "-f", "http://localhost:8010/actuator/health" ]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    depends_on:
+      config-server:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+      fraud-flow-proxy:
+        condition: service_healthy
+    environment:
+      CONFIG_URI: http://config-server:8050
+      SPRING_PROFILES_ACTIVE: dev
+    networks:
+      - shared
+
+networks:
+  shared:
+    driver: bridge
+    external: true
+    name: engine-shared
