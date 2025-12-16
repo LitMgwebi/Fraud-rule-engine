@@ -2,7 +2,7 @@ namespace high_value_service.Configurations;
 
 public class KafkaTopicOptions
 {
-    public string? Input { get; set; } = null;
-    public string? Flagged { get; set; } = null;
-    public string? DeadLetter { get; set; } = null;
+    public string? Input { get; set; }
+    public string? Flagged { get; set; }
+    public string? DeadLetter { get; set; }
 }

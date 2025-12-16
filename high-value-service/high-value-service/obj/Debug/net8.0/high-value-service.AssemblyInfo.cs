@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("high-value-service")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+3da3dcbcdefb30cb3b901b841a21bcbd19618b60")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+f5a02407f9872f1b7a2b801f2b7cde297860c5f6")]
 [assembly: System.Reflection.AssemblyProductAttribute("high-value-service")]
 [assembly: System.Reflection.AssemblyTitleAttribute("high-value-service")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

@@ -1,8 +1,11 @@
+using System.ComponentModel.DataAnnotations;
+
 namespace high_value_service.Models;
 
 public class TransactionEvent
 {
-    public string? TransactionId { get; set; } = null;
+    [Key] 
+    public string TransactionId { get; init; } = null!;
     public string? AccountId { get; set; } = null;
     public string? CustomerId { get; set; } = null;
     public decimal Amount { get; set; }
