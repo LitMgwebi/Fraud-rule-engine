@@ -7,6 +7,7 @@ using Microsoft.Extensions.Options;
 namespace high_value_service.Services;
 
 public sealed class KafkaConsumer(
+    IServiceScopeFactory scopeFactory,
     IOptions<KafkaConsumerOptions> kafkaOptions,
     IOptions<KafkaTopicOptions> topicOptions,
     ILogger<KafkaConsumer> logger)
@@ -15,7 +16,7 @@ public sealed class KafkaConsumer(
     private readonly KafkaConsumerOptions _kafka = kafkaOptions.Value;
     private readonly KafkaTopicOptions _topics = topicOptions.Value;
 
-    protected override Task ExecuteAsync(CancellationToken stoppingToken)
+    protected override async Task<Task> ExecuteAsync(CancellationToken stoppingToken)
     {
         var config = new ConsumerConfig
         {
@@ -73,21 +74,23 @@ public sealed class KafkaConsumer(
                 if (fraudEvent?.Transaction is null || fraudEvent.Rule is null)
                 {
                     logger.LogWarning(
-                        "Malformed FraudEvent received. EventId={EventId}",
-                        fraudEvent?.EventId
+                        "Malformed FraudEvent received. Origin={Origin} | Flagged={Flagged}",
+                        fraudEvent?.Origin,
+                        fraudEvent?.FlaggedAt
                     );
                     continue;
                 }
-
                 logger.LogInformation(
-                    "Fraud event consumed | EventId={EventId} | Rule={RuleId} | Severity={Severity} | Amount={Amount}",
-                    fraudEvent.EventId,
+                    "Fraud event consumed | EventId={TransactionId} | Rule={RuleId} | Severity={Severity} | Amount={Amount}",
+                    fraudEvent.Transaction.TransactionId,
                     fraudEvent.Rule.RuleId,
                     fraudEvent.Rule.Severity,
                     fraudEvent.Transaction.Amount
                 );
 
-                // 👉 Rule-specific processing starts here
+                using var scope = scopeFactory.CreateScope();
+                var transactionService = scope.ServiceProvider.GetRequiredService<ITransactionService>();
+                await transactionService.AddTransaction(fraudEvent, stoppingToken);
             }
         }
         catch (OperationCanceledException)

@@ -46,6 +46,7 @@ builder.Services.Configure<KafkaTopicOptions>(
 );
 // Register Kafka consumer service
 builder.Services.AddHostedService<KafkaConsumer>();
+builder.Services.AddScoped<ITransactionService, TransactionService>();
 
 // Add services to the container.
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle

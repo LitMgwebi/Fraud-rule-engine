@@ -8,7 +8,6 @@ public class HighValueServiceContext: DbContext
     public HighValueServiceContext(DbContextOptions<HighValueServiceContext> options)
         : base(options) { }
 
-    public DbSet<FraudEvent> FraudEvents => Set<FraudEvent>();
     public DbSet<Rule> Rules => Set<Rule>();
 
     public DbSet<TransactionEvent> Transactions => Set<TransactionEvent>();
@@ -17,24 +16,10 @@ public class HighValueServiceContext: DbContext
     public DbSet<Customer> Customers => Set<Customer>();
     public DbSet<Cohort> Cohorts => Set<Cohort>();
     public DbSet<Kyc> Kycs => Set<Kyc>();
+    public DbSet<Audit> Audits => Set<Audit>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
-        // -----------------------
-        // FraudEvent
-        // -----------------------
-        modelBuilder.Entity<FraudEvent>()
-            .HasKey(f => f.EventId);
-
-        modelBuilder.Entity<FraudEvent>()
-            .HasOne(f => f.Rule)
-            .WithOne()
-            .HasForeignKey<Rule>("EventId");
-
-        modelBuilder.Entity<FraudEvent>()
-            .HasOne(f => f.Transaction)
-            .WithOne()
-            .HasForeignKey<TransactionEvent>("EventId");
 
         // -----------------------
         // Rule
@@ -51,6 +36,12 @@ public class HighValueServiceContext: DbContext
         modelBuilder.Entity<TransactionEvent>()
             .HasIndex(t => t.TransactionId)
             .IsUnique();
+        
+        modelBuilder.Entity<TransactionEvent>()
+            .HasOne(t => t.Audit)
+            .WithOne(a => a.Transaction)
+            .HasForeignKey<Audit>(a => a.TransactionId)
+            .OnDelete(DeleteBehavior.Cascade);
 
         modelBuilder.Entity<TransactionEvent>()
             .HasOne(t => t.Account)

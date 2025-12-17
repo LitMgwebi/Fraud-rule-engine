@@ -12,7 +12,7 @@ using high_value_service.Data;
 namespace high_value_service.Migrations
 {
     [DbContext(typeof(HighValueServiceContext))]
-    [Migration("20251217090956_Initial")]
+    [Migration("20251217123008_Initial")]
     partial class Initial
     {
         /// <inheritdoc />
@@ -39,6 +39,22 @@ namespace high_value_service.Migrations
                     b.HasKey("TransactionId");
 
                     b.ToTable("Accounts");
+                });
+
+            modelBuilder.Entity("high_value_service.Models.Audit", b =>
+                {
+                    b.Property<string>("TransactionId")
+                        .HasColumnType("text");
+
+                    b.Property<DateTime>("ProcessedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("ProcessedBy")
+                        .HasColumnType("text");
+
+                    b.HasKey("TransactionId");
+
+                    b.ToTable("Audits");
                 });
 
             modelBuilder.Entity("high_value_service.Models.Cohort", b =>
@@ -68,29 +84,6 @@ namespace high_value_service.Migrations
                         .IsUnique();
 
                     b.ToTable("Customers");
-                });
-
-            modelBuilder.Entity("high_value_service.Models.FraudEvent", b =>
-                {
-                    b.Property<Guid>("EventId")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
-
-                    b.Property<string>("EventType")
-                        .HasColumnType("text");
-
-                    b.Property<int>("EventVersion")
-                        .HasColumnType("integer");
-
-                    b.Property<DateTime>("OccurredAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<string>("Source")
-                        .HasColumnType("text");
-
-                    b.HasKey("EventId");
-
-                    b.ToTable("FraudEvents");
                 });
 
             modelBuilder.Entity("high_value_service.Models.Kyc", b =>
@@ -139,9 +132,6 @@ namespace high_value_service.Migrations
                     b.Property<string>("Description")
                         .HasColumnType("text");
 
-                    b.Property<Guid?>("EventId")
-                        .HasColumnType("uuid");
-
                     b.Property<int>("RuleVersion")
                         .HasColumnType("integer");
 
@@ -149,9 +139,6 @@ namespace high_value_service.Migrations
                         .HasColumnType("text");
 
                     b.HasKey("RuleId");
-
-                    b.HasIndex("EventId")
-                        .IsUnique();
 
                     b.ToTable("Rules");
                 });
@@ -173,16 +160,31 @@ namespace high_value_service.Migrations
                     b.Property<string>("CustomerId")
                         .HasColumnType("text");
 
-                    b.Property<Guid?>("EventId")
-                        .HasColumnType("uuid");
+                    b.Property<DateTime?>("FlaggedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("IsFlagged")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("RuleDescription")
+                        .HasColumnType("text");
+
+                    b.Property<string>("RuleId")
+                        .HasColumnType("text");
+
+                    b.Property<string>("RuleReason")
+                        .HasColumnType("text");
+
+                    b.Property<string>("RuleSeverity")
+                        .HasColumnType("text");
+
+                    b.Property<int?>("RuleVersion")
+                        .HasColumnType("integer");
 
                     b.Property<DateTime>("Timestamp")
                         .HasColumnType("timestamp with time zone");
 
                     b.HasKey("TransactionId");
-
-                    b.HasIndex("EventId")
-                        .IsUnique();
 
                     b.HasIndex("TransactionId")
                         .IsUnique();
@@ -197,6 +199,17 @@ namespace high_value_service.Migrations
                         .HasForeignKey("high_value_service.Models.Account", "TransactionId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("high_value_service.Models.Audit", b =>
+                {
+                    b.HasOne("high_value_service.Models.TransactionEvent", "Transaction")
+                        .WithOne("Audit")
+                        .HasForeignKey("high_value_service.Models.Audit", "TransactionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Transaction");
                 });
 
             modelBuilder.Entity("high_value_service.Models.Cohort", b =>
@@ -233,20 +246,6 @@ namespace high_value_service.Migrations
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("high_value_service.Models.Rule", b =>
-                {
-                    b.HasOne("high_value_service.Models.FraudEvent", null)
-                        .WithOne("Rule")
-                        .HasForeignKey("high_value_service.Models.Rule", "EventId");
-                });
-
-            modelBuilder.Entity("high_value_service.Models.TransactionEvent", b =>
-                {
-                    b.HasOne("high_value_service.Models.FraudEvent", null)
-                        .WithOne("Transaction")
-                        .HasForeignKey("high_value_service.Models.TransactionEvent", "EventId");
-                });
-
             modelBuilder.Entity("high_value_service.Models.Customer", b =>
                 {
                     b.Navigation("Cohort");
@@ -254,16 +253,11 @@ namespace high_value_service.Migrations
                     b.Navigation("Kyc");
                 });
 
-            modelBuilder.Entity("high_value_service.Models.FraudEvent", b =>
-                {
-                    b.Navigation("Rule");
-
-                    b.Navigation("Transaction");
-                });
-
             modelBuilder.Entity("high_value_service.Models.TransactionEvent", b =>
                 {
                     b.Navigation("Account");
+
+                    b.Navigation("Audit");
 
                     b.Navigation("Customer");
 

@@ -12,38 +12,17 @@ namespace high_value_service.Migrations
         protected override void Up(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.CreateTable(
-                name: "FraudEvents",
-                columns: table => new
-                {
-                    EventId = table.Column<Guid>(type: "uuid", nullable: false),
-                    EventType = table.Column<string>(type: "text", nullable: true),
-                    EventVersion = table.Column<int>(type: "integer", nullable: false),
-                    OccurredAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
-                    Source = table.Column<string>(type: "text", nullable: true)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_FraudEvents", x => x.EventId);
-                });
-
-            migrationBuilder.CreateTable(
                 name: "Rules",
                 columns: table => new
                 {
                     RuleId = table.Column<string>(type: "text", nullable: false),
                     RuleVersion = table.Column<int>(type: "integer", nullable: false),
                     Severity = table.Column<string>(type: "text", nullable: true),
-                    Description = table.Column<string>(type: "text", nullable: true),
-                    EventId = table.Column<Guid>(type: "uuid", nullable: true)
+                    Description = table.Column<string>(type: "text", nullable: true)
                 },
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_Rules", x => x.RuleId);
-                    table.ForeignKey(
-                        name: "FK_Rules_FraudEvents_EventId",
-                        column: x => x.EventId,
-                        principalTable: "FraudEvents",
-                        principalColumn: "EventId");
                 });
 
             migrationBuilder.CreateTable(
@@ -56,16 +35,17 @@ namespace high_value_service.Migrations
                     Amount = table.Column<decimal>(type: "numeric", nullable: false),
                     Currency = table.Column<string>(type: "text", nullable: true),
                     Timestamp = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
-                    EventId = table.Column<Guid>(type: "uuid", nullable: true)
+                    IsFlagged = table.Column<bool>(type: "boolean", nullable: false),
+                    RuleId = table.Column<string>(type: "text", nullable: true),
+                    RuleVersion = table.Column<int>(type: "integer", nullable: true),
+                    RuleSeverity = table.Column<string>(type: "text", nullable: true),
+                    RuleDescription = table.Column<string>(type: "text", nullable: true),
+                    RuleReason = table.Column<string>(type: "text", nullable: true),
+                    FlaggedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: true)
                 },
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_Transactions", x => x.TransactionId);
-                    table.ForeignKey(
-                        name: "FK_Transactions_FraudEvents_EventId",
-                        column: x => x.EventId,
-                        principalTable: "FraudEvents",
-                        principalColumn: "EventId");
                 });
 
             migrationBuilder.CreateTable(
@@ -81,6 +61,25 @@ namespace high_value_service.Migrations
                     table.PrimaryKey("PK_Accounts", x => x.TransactionId);
                     table.ForeignKey(
                         name: "FK_Accounts_Transactions_TransactionId",
+                        column: x => x.TransactionId,
+                        principalTable: "Transactions",
+                        principalColumn: "TransactionId",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "Audits",
+                columns: table => new
+                {
+                    TransactionId = table.Column<string>(type: "text", nullable: false),
+                    ProcessedBy = table.Column<string>(type: "text", nullable: true),
+                    ProcessedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Audits", x => x.TransactionId);
+                    table.ForeignKey(
+                        name: "FK_Audits_Transactions_TransactionId",
                         column: x => x.TransactionId,
                         principalTable: "Transactions",
                         principalColumn: "TransactionId",
@@ -169,18 +168,6 @@ namespace high_value_service.Migrations
                 unique: true);
 
             migrationBuilder.CreateIndex(
-                name: "IX_Rules_EventId",
-                table: "Rules",
-                column: "EventId",
-                unique: true);
-
-            migrationBuilder.CreateIndex(
-                name: "IX_Transactions_EventId",
-                table: "Transactions",
-                column: "EventId",
-                unique: true);
-
-            migrationBuilder.CreateIndex(
                 name: "IX_Transactions_TransactionId",
                 table: "Transactions",
                 column: "TransactionId",
@@ -192,6 +179,9 @@ namespace high_value_service.Migrations
         {
             migrationBuilder.DropTable(
                 name: "Accounts");
+
+            migrationBuilder.DropTable(
+                name: "Audits");
 
             migrationBuilder.DropTable(
                 name: "Cohorts");
@@ -210,9 +200,6 @@ namespace high_value_service.Migrations
 
             migrationBuilder.DropTable(
                 name: "Transactions");
-
-            migrationBuilder.DropTable(
-                name: "FraudEvents");
         }
     }
 }
