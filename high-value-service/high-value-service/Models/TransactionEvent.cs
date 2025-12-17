@@ -14,7 +14,6 @@ public class TransactionEvent
     public string? Currency { get; set; }
     public DateTime Timestamp { get; set; }
 
-    // Fraud decision
     public bool IsFlagged { get; set; }
     public string? RuleId { get; set; }
     public int? RuleVersion { get; set; }
@@ -23,11 +22,9 @@ public class TransactionEvent
     public string? RuleReason { get; set; }
     public DateTime? FlaggedAt { get; set; }
 
-    // Snapshots
     public Account? Account { get; set; }
     public Merchant? Merchant { get; set; }
     public Customer? Customer { get; set; }
 
-    // ✅ NEW: Audit
     public Audit? Audit { get; set; }
 }
