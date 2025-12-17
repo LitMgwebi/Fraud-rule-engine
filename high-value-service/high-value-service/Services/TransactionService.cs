@@ -28,7 +28,15 @@ public class TransactionService(HighValueServiceContext _db, ILogger<Transaction
     {
         try
         {
-            TransactionEvent? transaction = await _db.Transactions
+            var transaction = await _db.Transactions
+                .AsNoTracking()
+                .Include(t => t.Account)
+                .Include(t => t.Merchant)
+                .Include(t => t.Customer)
+                    .ThenInclude(c => c.Cohort)
+                .Include(t => t.Customer)
+                    .ThenInclude(c => c.Kyc)
+                .Include(t => t.Audit)
                 .Where(a => a.TransactionId == transactionId)
                 .FirstOrDefaultAsync();
 
