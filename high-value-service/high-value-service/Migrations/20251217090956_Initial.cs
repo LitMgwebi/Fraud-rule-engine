@@ -30,7 +30,7 @@ namespace high_value_service.Migrations
                 name: "Rules",
                 columns: table => new
                 {
-                    RuleId = table.Column<Guid>(type: "uuid", nullable: false),
+                    RuleId = table.Column<string>(type: "text", nullable: false),
                     RuleVersion = table.Column<int>(type: "integer", nullable: false),
                     Severity = table.Column<string>(type: "text", nullable: true),
                     Description = table.Column<string>(type: "text", nullable: true),
@@ -91,7 +91,7 @@ namespace high_value_service.Migrations
                 name: "Customers",
                 columns: table => new
                 {
-                    CustomerId = table.Column<Guid>(type: "uuid", nullable: false),
+                    CustomerId = table.Column<string>(type: "text", nullable: false),
                     TransactionId = table.Column<string>(type: "text", nullable: true)
                 },
                 constraints: table =>
@@ -129,7 +129,7 @@ namespace high_value_service.Migrations
                 name: "Cohorts",
                 columns: table => new
                 {
-                    CustomerId = table.Column<Guid>(type: "uuid", nullable: false),
+                    CustomerId = table.Column<string>(type: "text", nullable: false),
                     Stars = table.Column<int>(type: "integer", nullable: false)
                 },
                 constraints: table =>
@@ -147,7 +147,7 @@ namespace high_value_service.Migrations
                 name: "Kycs",
                 columns: table => new
                 {
-                    CustomerId = table.Column<Guid>(type: "uuid", nullable: false),
+                    CustomerId = table.Column<string>(type: "text", nullable: false),
                     Level = table.Column<string>(type: "text", nullable: true),
                     Verified = table.Column<bool>(type: "boolean", nullable: false)
                 },

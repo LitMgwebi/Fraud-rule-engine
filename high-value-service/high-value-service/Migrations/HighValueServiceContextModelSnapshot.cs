@@ -40,8 +40,8 @@ namespace high_value_service.Migrations
 
             modelBuilder.Entity("high_value_service.Models.Cohort", b =>
                 {
-                    b.Property<Guid>("CustomerId")
-                        .HasColumnType("uuid");
+                    b.Property<string>("CustomerId")
+                        .HasColumnType("text");
 
                     b.Property<int>("Stars")
                         .HasColumnType("integer");
@@ -53,9 +53,8 @@ namespace high_value_service.Migrations
 
             modelBuilder.Entity("high_value_service.Models.Customer", b =>
                 {
-                    b.Property<Guid>("CustomerId")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
+                    b.Property<string>("CustomerId")
+                        .HasColumnType("text");
 
                     b.Property<string>("TransactionId")
                         .HasColumnType("text");
@@ -93,8 +92,8 @@ namespace high_value_service.Migrations
 
             modelBuilder.Entity("high_value_service.Models.Kyc", b =>
                 {
-                    b.Property<Guid>("CustomerId")
-                        .HasColumnType("uuid");
+                    b.Property<string>("CustomerId")
+                        .HasColumnType("text");
 
                     b.Property<string>("Level")
                         .HasColumnType("text");
@@ -131,9 +130,8 @@ namespace high_value_service.Migrations
 
             modelBuilder.Entity("high_value_service.Models.Rule", b =>
                 {
-                    b.Property<Guid>("RuleId")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
+                    b.Property<string>("RuleId")
+                        .HasColumnType("text");
 
                     b.Property<string>("Description")
                         .HasColumnType("text");

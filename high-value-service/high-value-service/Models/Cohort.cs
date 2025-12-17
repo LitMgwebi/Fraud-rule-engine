@@ -4,7 +4,6 @@ namespace high_value_service.Models;
 
 public class Cohort
 {
-    [Key]
-    public required Guid CustomerId { get; set; }
+    public string CustomerId { get; set; } = default!;
     public int Stars { get; set; }
 }
