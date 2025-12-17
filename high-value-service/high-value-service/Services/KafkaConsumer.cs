@@ -16,92 +16,140 @@ public sealed class KafkaConsumer(
     private readonly KafkaConsumerOptions _kafka = kafkaOptions.Value;
     private readonly KafkaTopicOptions _topics = topicOptions.Value;
 
-    protected override async Task<Task> ExecuteAsync(CancellationToken stoppingToken)
+   protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
+        if (string.IsNullOrWhiteSpace(_kafka.GroupId))
+        {
+            throw new InvalidOperationException(
+                "Kafka group-id is missing. Check spring:kafka configuration."
+            );
+        }
         var config = new ConsumerConfig
         {
             BootstrapServers = _kafka.BootstrapServers,
             GroupId = _kafka.GroupId,
-            AutoOffsetReset = _kafka.AutoOffsetReset.ToLower() == "earliest"
+            AutoOffsetReset = _kafka.AutoOffsetReset?.ToLower() == "earliest"
                 ? AutoOffsetReset.Earliest
                 : AutoOffsetReset.Latest
         };
 
-        using var consumer = new ConsumerBuilder<string, string>(config).Build();
 
         logger.LogInformation(
-            "Starting Kafka consumer. Topic={Topic}, Group={Group}",
+            "Kafka consumer starting. Topic={Topic}, Group={Group}",
             _topics.Flagged,
             _kafka.GroupId
         );
 
-        consumer.Subscribe(_topics.Flagged);
-
-        try
+        while (!stoppingToken.IsCancellationRequested)
         {
-            while (!stoppingToken.IsCancellationRequested)
+            using var consumer = new ConsumerBuilder<string, string>(config).Build();
+
+            try
             {
-                var result = consumer.Consume(stoppingToken);
+                consumer.Subscribe(_topics.Flagged);
 
-                if (result?.Message?.Value is null)
+                logger.LogInformation("Kafka consumer subscribed. Waiting for messages...");
+
+                while (!stoppingToken.IsCancellationRequested)
                 {
-                    logger.LogDebug("No message received");
-                    continue;
+                    var result = consumer.Consume(stoppingToken);
+
+                    if (result?.Message?.Value is null)
+                    {
+                        logger.LogDebug("No message received");
+                        continue;
+                    }
+
+                    FraudEvent? fraudEvent;
+
+                    try
+                    {
+                        fraudEvent = JsonSerializer.Deserialize<FraudEvent>(
+                            result.Message.Value,
+                            new JsonSerializerOptions
+                            {
+                                PropertyNameCaseInsensitive = true
+                            }
+                        );
+                    }
+                    catch (JsonException ex)
+                    {
+                        logger.LogError(
+                            ex,
+                            "Failed to deserialize FraudEvent. Payload={Payload}",
+                            result.Message.Value
+                        );
+                        continue;
+                    }
+
+                    if (fraudEvent?.Transaction is null || fraudEvent.Rule is null)
+                    {
+                        logger.LogWarning(
+                            "Malformed FraudEvent received. Origin={Origin} | FlaggedAt={FlaggedAt}",
+                            fraudEvent?.Origin,
+                            fraudEvent?.FlaggedAt
+                        );
+                        continue;
+                    }
+
+                    logger.LogInformation(
+                        "Fraud event consumed | TxnId={TransactionId} | Rule={RuleId} | Severity={Severity} | Amount={Amount}",
+                        fraudEvent.Transaction.TransactionId,
+                        fraudEvent.Rule.RuleId,
+                        fraudEvent.Rule.Severity,
+                        fraudEvent.Transaction.Amount
+                    );
+
+                    using var scope = scopeFactory.CreateScope();
+                    var transactionService =
+                        scope.ServiceProvider.GetRequiredService<ITransactionService>();
+
+                    await transactionService.AddTransaction(fraudEvent, stoppingToken);
                 }
-
-                FraudEvent? fraudEvent;
-
+            }
+            catch (ConsumeException ex)
+            {
+                logger.LogError(
+                    ex,
+                    "Kafka consume error. Retrying in 5 seconds..."
+                );
+            }
+            catch (KafkaException ex)
+            {
+                logger.LogError(
+                    ex,
+                    "Kafka unavailable. Retrying in 5 seconds..."
+                );
+            }
+            catch (OperationCanceledException)
+            {
+                logger.LogInformation("Kafka consumer shutting down.");
+                break;
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(
+                    ex,
+                    "Unexpected error in Kafka consumer. Retrying in 5 seconds..."
+                );
+            }
+            finally
+            {
                 try
                 {
-                    fraudEvent = JsonSerializer.Deserialize<FraudEvent>(
-                        result.Message.Value,
-                        new JsonSerializerOptions
-                        {
-                            PropertyNameCaseInsensitive = true
-                        }
-                    );
+                    consumer.Close();
                 }
-                catch (JsonException ex)
+                catch (Exception ex)
                 {
                     logger.LogError(
                         ex,
-                        "Failed to deserialize FraudEvent. Payload={Payload}",
-                        result.Message.Value
+                        "Unexpected error while closing consumer."
                     );
-                    continue;
                 }
-
-                if (fraudEvent?.Transaction is null || fraudEvent.Rule is null)
-                {
-                    logger.LogWarning(
-                        "Malformed FraudEvent received. Origin={Origin} | Flagged={Flagged}",
-                        fraudEvent?.Origin,
-                        fraudEvent?.FlaggedAt
-                    );
-                    continue;
-                }
-                logger.LogInformation(
-                    "Fraud event consumed | EventId={TransactionId} | Rule={RuleId} | Severity={Severity} | Amount={Amount}",
-                    fraudEvent.Transaction.TransactionId,
-                    fraudEvent.Rule.RuleId,
-                    fraudEvent.Rule.Severity,
-                    fraudEvent.Transaction.Amount
-                );
-
-                using var scope = scopeFactory.CreateScope();
-                var transactionService = scope.ServiceProvider.GetRequiredService<ITransactionService>();
-                await transactionService.AddTransaction(fraudEvent, stoppingToken);
             }
-        }
-        catch (OperationCanceledException)
-        {
-            logger.LogInformation("Kafka consumer shutting down.");
-        }
-        finally
-        {
-            consumer.Close();
-        }
 
-        return Task.CompletedTask;
+            await Task.Delay(TimeSpan.FromSeconds(5), stoppingToken);
+        } 
+        logger.LogInformation("Kafka consumer stopped.");
     }
 }

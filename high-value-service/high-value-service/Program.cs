@@ -6,9 +6,18 @@ using Microsoft.Extensions.Options;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// --------------------
+// Base config
+// --------------------
+builder.Configuration.AddJsonFile("appsettings.json", optional: true);
+
+// --------------------
+// Database
+// --------------------
 builder.Services.Configure<DatabaseOptions>(
     builder.Configuration.GetSection("app:database")
 );
+
 builder.Services.AddDbContext<HighValueServiceContext>((sp, options) =>
 {
     var dbOptions = sp.GetRequiredService<IOptions<DatabaseOptions>>().Value;
@@ -23,40 +32,76 @@ builder.Services.AddDbContext<HighValueServiceContext>((sp, options) =>
     options.UseNpgsql(connectionString);
 });
 
-builder.Configuration.AddJsonFile("appsettings.json", optional: true);
+// --------------------
+// Config Server
+// --------------------
 var configServerUrl = builder.Configuration["ConfigServer:Url"] ?? "http://localhost:8050";
+
 var appName = builder.Configuration["spring.application.name"] ?? "high-value-service";
 
-await SpringConfigLoader.LoadAsync(
-    builder.Configuration,
-    appName: appName,
-    profile: "default",
-    configServerUrl
-);
-// Bind Kafka consumer config
+if (builder.Environment.IsDevelopment())
+{
+    try
+    {
+        await SpringConfigLoader.LoadAsync(
+            builder.Configuration,
+            appName,
+            "default",
+            configServerUrl
+        );
+    }
+    catch (Exception ex)
+    {
+        Console.WriteLine(
+            $"Config server unavailable, continuing with local config. {ex.Message}"
+        );
+    }
+}
+else
+{
+    await SpringConfigLoader.LoadAsync(
+        builder.Configuration,
+        appName,
+        "default",
+        configServerUrl
+    );
+}
+
+// --------------------
+// Kafka config binding
+// --------------------
 builder.Services.Configure<KafkaConsumerOptions>(options =>
 {
     options.BootstrapServers = builder.Configuration["spring:kafka:bootstrap-servers"];
-    options.GroupId = builder.Configuration["spring:kafka:consumer:group-id"];
-    options.AutoOffsetReset = builder.Configuration["spring:kafka:consumer:auto-offset-reset"];
+    options.GroupId = builder.Configuration["spring:kafka:group-id"];
+    options.AutoOffsetReset = builder.Configuration["spring:kafka:auto-offset-reset"];
 });
-// Bind topics
-builder.Services.Configure<KafkaTopicOptions>(
-    builder.Configuration.GetSection("app:topic")
-);
-// Register Kafka consumer service
-builder.Services.AddHostedService<KafkaConsumer>();
+builder.Services.Configure<KafkaTopicOptions>(builder.Configuration.GetSection("app:topic"));
+var kafkaEnabled = builder.Configuration.GetValue("spring:kafka:enabled", true);
+
+if (kafkaEnabled)
+{
+    builder.Services.AddHostedService<KafkaConsumer>();
+}
+else
+{
+    Console.WriteLine("Kafka disabled for this environment");
+}
+
+// --------------------
+// App services
+// --------------------
 builder.Services.AddScoped<ITransactionService, TransactionService>();
 
-// Add services to the container.
-// Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
+builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
-builder.Services.AddControllers();
 
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
+// --------------------
+// Middleware
+// --------------------
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
@@ -64,7 +109,7 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
-
 app.MapControllers();
 
 app.Run();
+
