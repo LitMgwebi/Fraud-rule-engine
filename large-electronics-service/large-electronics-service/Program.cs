@@ -1,5 +1,6 @@
 using large_electronics_service.Configurations;
 using large_electronics_service.Data;
+using large_electronics_service.Services;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 
@@ -78,19 +79,19 @@ builder.Services.Configure<KafkaConsumerOptions>(options =>
 builder.Services.Configure<KafkaTopicOptions>(builder.Configuration.GetSection("app:topic"));
 var kafkaEnabled = builder.Configuration.GetValue("spring:kafka:enabled", true);
 
-// if (kafkaEnabled)
-// {
-//     builder.Services.AddHostedService<KafkaConsumer>();
-// }
-// else
-// {
-//     Console.WriteLine("Kafka disabled for this environment");
-// }
+if (kafkaEnabled)
+{
+    builder.Services.AddHostedService<KafkaConsumer>();
+}
+else
+{
+    Console.WriteLine("Kafka disabled for this environment");
+}
 
 // --------------------
 // App services
 // --------------------
-// builder.Services.AddScoped<ITransactionService, TransactionService>();
+builder.Services.AddScoped<ITransactionService, TransactionService>();
 
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
