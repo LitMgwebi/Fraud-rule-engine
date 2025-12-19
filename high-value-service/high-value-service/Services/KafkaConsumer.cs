@@ -64,12 +64,16 @@ public sealed class KafkaConsumer(
 
                     try
                     {
+                        var jsonOptions = new JsonSerializerOptions
+                        {
+                            PropertyNameCaseInsensitive = true
+                        };
+
+                        jsonOptions.Converters.Add(new UnixEpochDateTimeConverter());
+
                         fraudEvent = JsonSerializer.Deserialize<FraudEvent>(
                             result.Message.Value,
-                            new JsonSerializerOptions
-                            {
-                                PropertyNameCaseInsensitive = true
-                            }
+                            jsonOptions
                         );
                     }
                     catch (JsonException ex)
