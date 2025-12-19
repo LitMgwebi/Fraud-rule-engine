@@ -1,0 +1,11 @@
+{
+  "Version": 1,
+  "Hash": "ep3COgD8BTJp5CJJUAkkN51dDPp7WRTWuA2PskOLrY8=",
+  "Source": "high-value-service",
+  "BasePath": "_content/high-value-service",
+  "Mode": "Default",
+  "ManifestType": "Publish",
+  "ReferencedProjectsConfiguration": [],
+  "DiscoveryPatterns": [],
+  "Assets": []
+}

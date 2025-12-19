@@ -1,0 +1,8 @@
+/Users/LithiMgwebi/source/Projects/S1-Project/Fraud-rule-engine/high-value-service/out/appsettings.Development.json
+/Users/LithiMgwebi/source/Projects/S1-Project/Fraud-rule-engine/high-value-service/out/appsettings.json
+/Users/LithiMgwebi/source/Projects/S1-Project/Fraud-rule-engine/high-value-service/out/high-value-service.pdb
+/Users/LithiMgwebi/source/Projects/S1-Project/Fraud-rule-engine/high-value-service/out/alpine-librdkafka.so
+/Users/LithiMgwebi/source/Projects/S1-Project/Fraud-rule-engine/high-value-service/out/centos8-librdkafka.so
+/Users/LithiMgwebi/source/Projects/S1-Project/Fraud-rule-engine/high-value-service/out/librdkafka.so
+/Users/LithiMgwebi/source/Projects/S1-Project/Fraud-rule-engine/high-value-service/out/libe_sqlite3.so
+/Users/LithiMgwebi/source/Projects/S1-Project/Fraud-rule-engine/high-value-service/out/high-value-service
