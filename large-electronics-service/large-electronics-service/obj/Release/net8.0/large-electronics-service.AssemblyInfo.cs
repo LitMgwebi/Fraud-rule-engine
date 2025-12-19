@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("large-electronics-service")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Release")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+37215e0f78476f3d5e797e5f634bd8eeb48991e3")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+d98514792bbca0de5b8e778377ed4bda983b1a73")]
 [assembly: System.Reflection.AssemblyProductAttribute("large-electronics-service")]
 [assembly: System.Reflection.AssemblyTitleAttribute("large-electronics-service")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

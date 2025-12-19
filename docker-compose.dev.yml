@@ -158,28 +158,25 @@ services:
     networks:
       - shared
 
-#  large-electronics-service:
-#    build:
-#      context: ./large-electronics-service/large-electronics-service
-#      dockerfile: Dockerfile
-#    image: large-electronics-service
-#    container_name: large-electronics-service
-#    profiles: ["apps"]
-#    ports:
-#      - "8030:8030"
-#    healthcheck:
-#      test: [ "CMD", "curl", "-f", "http://localhost:8030/actuator/health" ]
-#      interval: 5s
-#      timeout: 3s
-#      retries: 5
-#    depends_on:
-#      fraud-flow-proxy:
-#        condition: service_healthy
-#    environment:
+  large-electronics-service:
+    build:
+      context: ./large-electronics-service
+      dockerfile: large-electronics-service/Dockerfile
+    image: large-electronics-service
+    container_name: large-electronics-service
+    profiles: ["apps"]
+    ports:
+      - "8030:8030"
+    healthcheck:
+      test: [ "CMD", "curl", "-f", "http://localhost:8030/actuator/health" ]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    environment:
 #      CONFIG_URI: http://config-server:8050
-#      SPRING_PROFILES_ACTIVE: dev
-#    networks:
-#      - shared
+      ASPNETCORE_ENVIRONMENT: Docker
+    networks:
+      - shared
 
 volumes:
   kafka-data:
