@@ -12,9 +12,10 @@ services:
       timeout: 3s
       retries: 5
     volumes:
-      - ${HOME}/source/Projects/S1-Project/fraud-engine-config-repo:/engineRepo
+      - ./fraud-engine-config-repo:/fraud-engine-config-repo:ro
     environment:
-      REPO_URI: file:/engineRepo
+      SPRING_PROFILES_ACTIVE: native
+      SPRING_CLOUD_CONFIG_SERVER_NATIVE_SEARCH_LOCATIONS: file:/fraud-engine-config-repo
     networks:
       - shared
 

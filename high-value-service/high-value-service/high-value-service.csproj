@@ -33,4 +33,15 @@
       </Content>
     </ItemGroup>
 
+    <ItemGroup>
+      <_ContentIncludedByDefault Remove="high-value-service\publish\web.config" />
+      <_ContentIncludedByDefault Remove="high-value-service\publish\appsettings.Development.json" />
+      <_ContentIncludedByDefault Remove="high-value-service\publish\appsettings.json" />
+      <_ContentIncludedByDefault Remove="high-value-service\publish\high-value-service.deps.json" />
+      <_ContentIncludedByDefault Remove="high-value-service\publish\high-value-service.runtimeconfig.json" />
+      <_ContentIncludedByDefault Remove="high-value-service\obj\high-value-service.csproj.nuget.dgspec.json" />
+      <_ContentIncludedByDefault Remove="high-value-service\obj\project.assets.json" />
+      <_ContentIncludedByDefault Remove="high-value-service\obj\Release\net8.0\high-value-service.sourcelink.json" />
+    </ItemGroup>
+
 </Project>

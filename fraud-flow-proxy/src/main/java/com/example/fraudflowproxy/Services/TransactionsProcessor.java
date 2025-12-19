@@ -22,7 +22,7 @@ public class TransactionsProcessor {
     private static final Logger log = LoggerFactory.getLogger(TransactionsProcessor.class);
 
     private final ObjectMapper objectMapper;
-    private final KafkaTemplate<String, String> kafkaTemplate;
+    private final KafkaTemplate<String, Object> kafkaTemplate;
 
     // topics (can be overridden via config / env)
     @Value("${app.topic.rule1}")
@@ -37,7 +37,7 @@ public class TransactionsProcessor {
     @Value("${app.topic.dead-letter}")
     private String topicDeadLetter;
 
-    public TransactionsProcessor(ObjectMapper objectMapper, KafkaTemplate<String, String> kafkaTemplate) {
+    public TransactionsProcessor(ObjectMapper objectMapper, KafkaTemplate<String, Object> kafkaTemplate) {
         this.objectMapper = objectMapper;
         this.kafkaTemplate = kafkaTemplate;
     }
@@ -137,14 +137,12 @@ public class TransactionsProcessor {
     public void processInvalid(String key, String rawPayload, Exception ex) {
         log.warn("Invalid payload for key {}: {}", key, ex.getMessage());
 
-        Map<String, Object> payload = new HashMap<>();
-        payload.put("rawPayload", rawPayload);
-        payload.put("error", ex.getMessage());
-        payload.put("receivedAt", Instant.now().toString());
+        Map<String, Object> wrapper = new HashMap<>();
+        wrapper.put("rawPayload", rawPayload);
+        wrapper.put("error", ex.getMessage());
+        wrapper.put("receivedAt", Instant.now().toString());
 
         try {
-            String wrapper = objectMapper.writeValueAsString(payload);
-
             sendAsync(
                     topicDeadLetter,
                     key,
@@ -166,12 +164,10 @@ public class TransactionsProcessor {
             wrapper.put("error", ex.getMessage());
             wrapper.put("occurredAt", Instant.now().toString());
 
-            String payload = objectMapper.writeValueAsString(wrapper);
-
             sendAsync(
                     topicDeadLetter,
                     key,
-                    payload,
+                    wrapper,
                     "Problem transaction routed to dead-letter (partition={}, offset={})",
                     "Failed to route problem transaction to dead-letter: {}"
             );
@@ -199,12 +195,10 @@ public class TransactionsProcessor {
             wrapper.put("reason", reason);
             wrapper.put("flaggedAt", Instant.now().toString());
 
-            String payload = objectMapper.writeValueAsString(wrapper);
-
             sendAsync(
                     topic,
                     key,
-                    payload,
+                    wrapper,
                     "Transaction {} routed to {} (partition={}, offset={})",
                     "Failed to route transaction {} to {}: {}"
             );
@@ -250,7 +244,7 @@ public class TransactionsProcessor {
     private void sendAsync(
             String topic,
             String key,
-            String payload,
+            Object payload,
             String successMessage,
             String failureMessage
     ) {
@@ -259,8 +253,8 @@ public class TransactionsProcessor {
         // Case 1: Spring Kafka ListenableFuture
         if (result instanceof ListenableFuture<?> lf) {
             @SuppressWarnings("unchecked")
-            ListenableFuture<SendResult<String, String>> future =
-                    (ListenableFuture<SendResult<String, String>>) lf;
+            ListenableFuture<SendResult<String, Object>> future =
+                    (ListenableFuture<SendResult<String, Object>>) lf;
 
             future.addCallback(
                     sendResult -> log.info(

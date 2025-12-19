@@ -1,0 +1,8 @@
+/Users/LithiMgwebi/source/Projects/S1-Project/Fraud-rule-engine/large-electronics-service/large-electronics-service/large-electronics-service/obj/Release/net8.0/large-electronics-service.csproj.AssemblyReference.cache
+/Users/LithiMgwebi/source/Projects/S1-Project/Fraud-rule-engine/large-electronics-service/large-electronics-service/large-electronics-service/obj/Release/net8.0/large-electronics-service.GeneratedMSBuildEditorConfig.editorconfig
+/Users/LithiMgwebi/source/Projects/S1-Project/Fraud-rule-engine/large-electronics-service/large-electronics-service/large-electronics-service/obj/Release/net8.0/large-electronics-service.AssemblyInfoInputs.cache
+/Users/LithiMgwebi/source/Projects/S1-Project/Fraud-rule-engine/large-electronics-service/large-electronics-service/large-electronics-service/obj/Release/net8.0/large-electronics-service.AssemblyInfo.cs
+/Users/LithiMgwebi/source/Projects/S1-Project/Fraud-rule-engine/large-electronics-service/large-electronics-service/large-electronics-service/obj/Release/net8.0/large-electronics-service.csproj.CoreCompileInputs.cache
+/Users/LithiMgwebi/source/Projects/S1-Project/Fraud-rule-engine/large-electronics-service/large-electronics-service/large-electronics-service/obj/Release/net8.0/large-electronics-service.MvcApplicationPartsAssemblyInfo.cs
+/Users/LithiMgwebi/source/Projects/S1-Project/Fraud-rule-engine/large-electronics-service/large-electronics-service/large-electronics-service/obj/Release/net8.0/large-electronics-service.MvcApplicationPartsAssemblyInfo.cache
+/Users/LithiMgwebi/source/Projects/S1-Project/Fraud-rule-engine/large-electronics-service/large-electronics-service/large-electronics-service/obj/Release/net8.0/large-electronics-service.sourcelink.json

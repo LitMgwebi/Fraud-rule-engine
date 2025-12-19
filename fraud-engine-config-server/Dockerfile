@@ -1,6 +1,4 @@
-FROM eclipse-temurin:17-jre
-
-LABEL authors="LithiMgwebi"
+FROM eclipse-temurin:21-jre
 
 WORKDIR /app
 

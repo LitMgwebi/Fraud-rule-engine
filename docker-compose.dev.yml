@@ -1,0 +1,196 @@
+name: fraud-engine
+
+services:
+  # ========= INFRASTRUCTURE =========
+  zookeeper:
+    image: bitnami/zookeeper:3.8
+    container_name: zookeeper
+    profiles: ["infra"]
+    ports:
+      - "2181:2181"
+    environment:
+      ALLOW_ANONYMOUS_LOGIN: yes
+    healthcheck:
+      test: ["CMD", "echo", "ruok", "|", "nc", "localhost", "2181"]
+      interval: 10s
+      timeout: 10s
+      retries: 10
+    networks:
+      - shared
+
+  kafka:
+    image: bitnami/kafka:3.6
+    container_name: kafka
+    profiles: ["infra"]
+    ports:
+      - "9092:9092"
+      - "29092:29092"
+    environment:
+      KAFKA_BROKER_ID: 1
+      KAFKA_CFG_ZOOKEEPER_CONNECT: zookeeper:2181
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092,PLAINTEXT_HOST://localhost:29092
+      KAFKA_CFG_LISTENERS: PLAINTEXT://0.0.0.0:9092,PLAINTEXT_HOST://0.0.0.0:29092
+      KAFKA_CFG_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,PLAINTEXT_HOST:PLAINTEXT
+      KAFKA_CFG_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+      ALLOW_PLAINTEXT_LISTENER: yes
+      KAFKA_CFG_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_CFG_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_CFG_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+    depends_on:
+      zookeeper:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "kafka-topics.sh --bootstrap-server localhost:9092 --list || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    volumes:
+      - kafka-data:/var/lib/kafka/data
+    networks:
+      - shared
+
+
+  # ========= DATABASES =========
+  high-value-db:
+    image: postgres:13
+    container_name: HighValueServiceDB
+    profiles: ["database"]
+    environment:
+      POSTGRES_USER: LithiMgwebi
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: HighValueService
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U LithiMgwebi -d HighValueService" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    volumes:
+      - high-value-pgdata:/var/lib/postgresql/data
+    networks:
+      - shared
+
+  large-electronics-db:
+    image: postgres:13
+    container_name: LargeElectronicsServiceDB
+    profiles: ["database"]
+    environment:
+      POSTGRES_USER: LithiMgwebi
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: LargeElectronicsService
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U LithiMgwebi -d LargeElectronicsService" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    volumes:
+      - large-electronics-pgdata:/var/lib/postgresql/data
+    networks:
+      - shared
+
+  #========= CONFIG SERVER =========
+
+  config-server:
+    build:
+      context: ./fraud-engine-config-server
+    image: config-server
+    container_name: config-server
+    profiles: ["config"]
+    ports:
+      - "8050:8050"
+    healthcheck:
+      test: [ "CMD", "curl", "-f", "http://localhost:8050/actuator/health" ]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    volumes:
+      - ./fraud-engine-config-repo:/fraud-engine-config-repo:ro
+    environment:
+      SPRING_PROFILES_ACTIVE: native
+      SPRING_CLOUD_CONFIG_SERVER_NATIVE_SEARCH_LOCATIONS: file:/fraud-engine-config-repo
+    networks:
+      - shared
+
+
+  #========= PROXY =========
+
+  fraud-flow-proxy:
+    build:
+      context: ./fraud-flow-proxy
+    image: fraud-flow-proxy
+    container_name: fraud-flow-proxy
+    profiles: ["proxy"]
+    ports:
+      - "8020:8020"
+    healthcheck:
+      test: [ "CMD", "curl", "-f", "http://localhost:8020/actuator/health" ]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    environment:
+      SPRING_PROFILES_ACTIVE: file-producer
+      SPRING_CLOUD_CONFIG_URI: http://config-server:8050
+      LOGGING_LEVEL_ORG_SPRINGFRAMEWORK_CLOUD_CONFIG: DEBUG
+      LOGGING_LEVEL_ORG_SPRINGFRAMEWORK_BOOT_CONTEXT_CONFIG: DEBUG
+    networks:
+      - shared
+
+
+    #========= MICROSERVICES =========
+
+  high-value-service:
+    build:
+      context: ./high-value-service/high-value-service
+      dockerfile: Dockerfile
+    image: high-value-service
+    container_name: high-value-service
+    profiles: ["apps"]
+    ports:
+      - "8010:8010"
+    healthcheck:
+      test: [ "CMD", "curl", "-f", "http://localhost:8010/actuator/health" ]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    depends_on:
+      fraud-flow-proxy:
+        condition: service_healthy
+    environment:
+      CONFIG_URI: http://config-server:8050
+      SPRING_PROFILES_ACTIVE: dev
+    networks:
+      - shared
+
+  large-electronics-service:
+    build:
+      context: ./large-electronics-service/large-electronics-service
+      dockerfile: Dockerfile
+    image: large-electronics-service
+    container_name: large-electronics-service
+    profiles: ["apps"]
+    ports:
+      - "8030:8030"
+    healthcheck:
+      test: [ "CMD", "curl", "-f", "http://localhost:8030/actuator/health" ]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    depends_on:
+      fraud-flow-proxy:
+        condition: service_healthy
+    environment:
+      CONFIG_URI: http://config-server:8050
+      SPRING_PROFILES_ACTIVE: dev
+    networks:
+      - shared
+
+volumes:
+  kafka-data:
+  high-value-pgdata:
+  large-electronics-pgdata:
+
+networks:
+  shared:
+    driver: bridge
+    external: true
+    name: engine-shared
