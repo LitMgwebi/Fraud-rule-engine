@@ -138,25 +138,25 @@ services:
 
     #========= MICROSERVICES =========
 
-#  high-value-service:
-#    build:
-#      context: ./high-value-service
-#      dockerfile: high-value-service/Dockerfile
-#    image: high-value-service
-#    container_name: high-value-service
-#    profiles: ["apps"]
-#    ports:
-#      - "8010:8010"
-#    healthcheck:
-#      test: ["CMD", "curl", "-f", "http://localhost:8010/health"]
-#      interval: 5s
-#      timeout: 3s
-#      retries: 5
-#    environment:
-##      ConfigServer__Url: http://config-server:8050
-#      ASPNETCORE_ENVIRONMENT: Docker
-#    networks:
-#      - shared
+  high-value-service:
+    build:
+      context: ./high-value-service
+      dockerfile: high-value-service/Dockerfile
+    image: high-value-service
+    container_name: high-value-service
+    profiles: ["apps"]
+    ports:
+      - "8010:8010"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8010/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    environment:
+#      ConfigServer__Url: http://config-server:8050
+      ASPNETCORE_ENVIRONMENT: Docker
+    networks:
+      - shared
 
   large-electronics-service:
     build:
