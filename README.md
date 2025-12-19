@@ -102,7 +102,7 @@ Each service is independently deployable and owns its own data.
 
 ### Make the run script executable
 
-From the repository root:
+From the repository root (Make sure to run each command on its own terminal) :
 
 ```bash
 chmod +x run.sh
