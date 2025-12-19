@@ -4,25 +4,18 @@ PROFILE=${1:-engine}
 #!/bin/bash
 set -e
 
-if [ "$PROFILE" == "engine" ]; then
-    echo "Running Development Profile"
-    docker-compose -f engine.compose.yml up --build
+if [ "$PROFILE" == "infra" ]; then
+    echo "Running Infrastructure Profile"
+    echo "Starting Databases, and Message Brokers"
+    docker-compose -f docker-compose.dev.yml --profile infra up --build
 elif [ "$PROFILE" == "config" ]; then
     echo "Running Config Server"
-    docker-compose -f config.compose.yml -p config up --build
-elif [ "$PROFILE" == "kafka" ]; then
-    echo "Running Kafka and Zookeeper"
-    docker-compose -f kafka.compose.yml -p kafka up --build
-elif [ "$PROFILE" == "all" ]; then
-    echo "Running All Services"
-     docker-compose \
-          -f config.compose.yml \
-          -f kafka.compose.yml \
-          -f engine.compose.yml \
-          up --build \
-          fraud-flow-proxy \
-          high-value-service \
-          large-electronics-service
+    echo "Enabling Configuration Management"
+    docker-compose -f docker-compose.dev.yml --profile config up --build
+elif [ "$PROFILE" == "apps" ]; then
+    echo "Running Apps"
+    echo "Starting Application Services: Proxy and Services"
+    docker-compose -f docker-compose.dev.yml --profile apps up --build
 else
     echo "Unknown profile: $PROFILE"
     exit 1

@@ -55,7 +55,7 @@ services:
   high-value-db:
     image: postgres:13
     container_name: HighValueServiceDB
-    profiles: ["database"]
+    profiles: ["infra"]
     environment:
       POSTGRES_USER: LithiMgwebi
       POSTGRES_PASSWORD: password
@@ -73,7 +73,7 @@ services:
   large-electronics-db:
     image: postgres:13
     container_name: LargeElectronicsServiceDB
-    profiles: ["database"]
+    profiles: ["infra"]
     environment:
       POSTGRES_USER: LithiMgwebi
       POSTGRES_PASSWORD: password
@@ -119,7 +119,7 @@ services:
       context: ./fraud-flow-proxy
     image: fraud-flow-proxy
     container_name: fraud-flow-proxy
-    profiles: ["proxy"]
+    profiles: ["apps"]
     ports:
       - "8020:8020"
     healthcheck:
