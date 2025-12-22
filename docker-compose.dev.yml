@@ -3,12 +3,14 @@ name: fraud-engine
 services:
   # ========= INFRASTRUCTURE =========
   zookeeper:
-    image: bitnami/zookeeper:3.8
+    image: confluentinc/cp-zookeeper:7.6.0
     container_name: zookeeper
     profiles: ["infra"]
     ports:
       - "2181:2181"
     environment:
+      ZOOKEEPER_CLIENT_PORT: 2181
+      ZOOKEEPER_TICK_TIME: 2000
       ALLOW_ANONYMOUS_LOGIN: yes
     healthcheck:
       test: ["CMD", "echo", "ruok", "|", "nc", "localhost", "2181"]
@@ -19,7 +21,7 @@ services:
       - shared
 
   kafka:
-    image: bitnami/kafka:3.6
+    image: confluentinc/cp-kafka:7.6.0
     container_name: kafka
     profiles: ["infra"]
     ports:
@@ -27,21 +29,20 @@ services:
       - "29092:29092"
     environment:
       KAFKA_BROKER_ID: 1
-      KAFKA_CFG_ZOOKEEPER_CONNECT: zookeeper:2181
+      KAFKA_ZOOKEEPER_CONNECT: "zookeeper:2181"
       KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092,PLAINTEXT_HOST://localhost:29092
-      KAFKA_CFG_LISTENERS: PLAINTEXT://0.0.0.0:9092,PLAINTEXT_HOST://0.0.0.0:29092
-      KAFKA_CFG_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,PLAINTEXT_HOST:PLAINTEXT
-      KAFKA_CFG_INTER_BROKER_LISTENER_NAME: PLAINTEXT
-      ALLOW_PLAINTEXT_LISTENER: yes
-      KAFKA_CFG_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
-      KAFKA_CFG_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
-      KAFKA_CFG_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,PLAINTEXT_HOST:PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
       KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
     depends_on:
       zookeeper:
         condition: service_healthy
     healthcheck:
-      test: ["CMD-SHELL", "kafka-topics.sh --bootstrap-server localhost:9092 --list || exit 1"]
+      test:
+        [
+          "CMD-SHELL",
+          "kafka-topics.sh --bootstrap-server localhost:9092 --list || exit 1",
+        ]
       interval: 10s
       timeout: 5s
       retries: 10
@@ -49,7 +50,6 @@ services:
       - kafka-data:/var/lib/kafka/data
     networks:
       - shared
-
 
   # ========= DATABASES =========
   high-value-db:
@@ -61,7 +61,7 @@ services:
       POSTGRES_PASSWORD: password
       POSTGRES_DB: HighValueService
     healthcheck:
-      test: [ "CMD-SHELL", "pg_isready -U LithiMgwebi -d HighValueService" ]
+      test: ["CMD-SHELL", "pg_isready -U LithiMgwebi -d HighValueService"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -79,7 +79,8 @@ services:
       POSTGRES_PASSWORD: password
       POSTGRES_DB: LargeElectronicsService
     healthcheck:
-      test: [ "CMD-SHELL", "pg_isready -U LithiMgwebi -d LargeElectronicsService" ]
+      test:
+        ["CMD-SHELL", "pg_isready -U LithiMgwebi -d LargeElectronicsService"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -99,7 +100,7 @@ services:
     ports:
       - "8050:8050"
     healthcheck:
-      test: [ "CMD", "curl", "-f", "http://localhost:8050/actuator/health" ]
+      test: ["CMD", "curl", "-f", "http://localhost:8050/actuator/health"]
       interval: 5s
       timeout: 3s
       retries: 5
@@ -110,7 +111,6 @@ services:
       SPRING_CLOUD_CONFIG_SERVER_NATIVE_SEARCH_LOCATIONS: file:/fraud-engine-config-repo
     networks:
       - shared
-
 
   #========= PROXY =========
 
@@ -123,7 +123,7 @@ services:
     ports:
       - "8020:8020"
     healthcheck:
-      test: [ "CMD", "curl", "-f", "http://localhost:8020/actuator/health" ]
+      test: ["CMD", "curl", "-f", "http://localhost:8020/actuator/health"]
       interval: 5s
       timeout: 3s
       retries: 5
@@ -134,7 +134,6 @@ services:
       LOGGING_LEVEL_ORG_SPRINGFRAMEWORK_BOOT_CONTEXT_CONFIG: DEBUG
     networks:
       - shared
-
 
     #========= MICROSERVICES =========
 
@@ -153,7 +152,7 @@ services:
       timeout: 3s
       retries: 5
     environment:
-#      ConfigServer__Url: http://config-server:8050
+      #      ConfigServer__Url: http://config-server:8050
       ASPNETCORE_ENVIRONMENT: Docker
     networks:
       - shared
@@ -168,12 +167,12 @@ services:
     ports:
       - "8030:8030"
     healthcheck:
-      test: [ "CMD", "curl", "-f", "http://localhost:8030/actuator/health" ]
+      test: ["CMD", "curl", "-f", "http://localhost:8030/actuator/health"]
       interval: 5s
       timeout: 3s
       retries: 5
     environment:
-#      CONFIG_URI: http://config-server:8050
+      #      CONFIG_URI: http://config-server:8050
       ASPNETCORE_ENVIRONMENT: Docker
     networks:
       - shared
