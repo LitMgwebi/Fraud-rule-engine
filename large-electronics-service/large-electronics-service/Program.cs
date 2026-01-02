@@ -35,7 +35,7 @@ builder.Services.AddDbContext<LargeElectronicServiceContext>((sp, options) =>
 // --------------------
 // Config Server
 // --------------------
-var configServerUrl = builder.Configuration["ConfigServer:Url"] ?? "http://localhost:8050";
+var configServerUrl = builder.Configuration["ConfigServer:Url"] ?? "http://config-server:8050";
 
 var appName = builder.Configuration["spring.application.name"] ?? "large-electronics-service";
 
