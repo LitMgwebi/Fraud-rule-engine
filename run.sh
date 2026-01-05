@@ -12,9 +12,13 @@ elif [ "$PROFILE" == "config" ]; then
     echo "Running Config Server"
     echo "Enabling Configuration Management"
     docker-compose -f docker-compose.dev.yml --profile config up --build
+elif [ "$PROFILE" == "proxy" ]; then
+    echo "Running Proxy"
+    echo "Starting Application Services: Proxy"
+    docker-compose -f docker-compose.dev.yml --profile apps up --build
 elif [ "$PROFILE" == "apps" ]; then
     echo "Running Apps"
-    echo "Starting Application Services: Proxy and Services"
+    echo "Starting Application Services: Services"
     docker-compose -f docker-compose.dev.yml --profile apps up --build
 else
     echo "Unknown profile: $PROFILE"
