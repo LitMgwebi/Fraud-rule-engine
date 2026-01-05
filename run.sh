@@ -15,7 +15,7 @@ elif [ "$PROFILE" == "config" ]; then
 elif [ "$PROFILE" == "proxy" ]; then
     echo "Running Proxy"
     echo "Starting Application Services: Proxy"
-    docker-compose -f docker-compose.dev.yml --profile apps up --build
+    docker-compose -f docker-compose.dev.yml --profile proxy up --build
 elif [ "$PROFILE" == "apps" ]; then
     echo "Running Apps"
     echo "Starting Application Services: Services"
