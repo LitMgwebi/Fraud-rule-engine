@@ -2,6 +2,22 @@ name: fraud-engine
 
 services:
   # ========= INFRASTRUCTURE =========
+  zookeeper:
+    image: confluentinc/cp-zookeeper:7.6.0
+    container_name: zookeeper
+    profiles: [ "infra" ]
+    ports:
+      - "2181:2181"
+    environment:
+      ZOOKEEPER_CLIENT_PORT: 2181
+      ZOOKEEPER_TICK_TIME: 2000
+      ALLOW_ANONYMOUS_LOGIN: yes
+    healthcheck:
+      test: [ "CMD", "echo", "ruok", "|", "nc", "localhost", "2181" ]
+      interval: 10s
+      timeout: 10s
+      retries: 10
+
   kafka:
     image: confluentinc/cp-kafka:7.6.0
     container_name: kafka
@@ -10,51 +26,28 @@ services:
       - "9092:9092"
       - "29092:29092"
     environment:
-      # ================= KRaft =================
-      KAFKA_NODE_ID: 1
-      KAFKA_PROCESS_ROLES: broker,controller
-      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
-
-      # ================= Listeners =================
-      KAFKA_LISTENERS: |
-        PLAINTEXT://kafka:9092,
-        PLAINTEXT_HOST://localhost:29092,
-        CONTROLLER://kafka:9093
-
-      KAFKA_ADVERTISED_LISTENERS: |
-        PLAINTEXT://kafka:9092,
-        PLAINTEXT_HOST://localhost:29092
-
-      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: |
-        PLAINTEXT:PLAINTEXT,
-        PLAINTEXT_HOST:PLAINTEXT,
-        CONTROLLER:PLAINTEXT
-
+      KAFKA_BROKER_ID: 1
+      KAFKA_ZOOKEEPER_CONNECT: "zookeeper:2181"
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092,PLAINTEXT_HOST://localhost:29092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,PLAINTEXT_HOST:PLAINTEXT
       KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
-      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
-
-      # ================= Single-node safety =================
       KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
-      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
-      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
-      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
-
-      # ================= Storage =================
-      KAFKA_LOG_DIRS: /var/lib/kafka/data
-
-    volumes:
-      - kafka-data:/var/lib/kafka/data
-
+    depends_on:
+      zookeeper:
+        condition: service_healthy
     healthcheck:
-      test: [ "CMD-SHELL", "kafka-topics.sh --bootstrap-server localhost:9092 --list || exit 1" ]
+      test:
+        [
+          "CMD-SHELL",
+          "kafka-topics.sh --bootstrap-server localhost:9092 --list || exit 1",
+        ]
       interval: 10s
       timeout: 5s
       retries: 10
+    volumes:
+      - kafka-data:/var/lib/kafka/data
 
-    networks:
-      - shared
-
-  # ========= DATABASES =========
+    # ========= DATABASES =========
   high-value-db:
     image: postgres:13
     container_name: HighValueServiceDB
@@ -70,8 +63,6 @@ services:
       retries: 5
     volumes:
       - high-value-pgdata:/var/lib/postgresql/data
-    networks:
-      - shared
 
   large-electronics-db:
     image: postgres:13
@@ -89,8 +80,6 @@ services:
       retries: 5
     volumes:
       - large-electronics-pgdata:/var/lib/postgresql/data
-    networks:
-      - shared
 
   #========= CONFIG SERVER =========
 
@@ -112,8 +101,6 @@ services:
     environment:
       SPRING_PROFILES_ACTIVE: native
       SPRING_CLOUD_CONFIG_SERVER_NATIVE_SEARCH_LOCATIONS: file:/fraud-engine-config-repo
-    networks:
-      - shared
 
   #========= PROXY =========
 
@@ -135,8 +122,6 @@ services:
       SPRING_CLOUD_CONFIG_URI: http://config-server:8050
       LOGGING_LEVEL_ORG_SPRINGFRAMEWORK_CLOUD_CONFIG: DEBUG
       LOGGING_LEVEL_ORG_SPRINGFRAMEWORK_BOOT_CONTEXT_CONFIG: DEBUG
-    networks:
-      - shared
 
     #========= MICROSERVICES =========
 
@@ -157,8 +142,6 @@ services:
     environment:
       #      ConfigServer__Url: http://config-server:8050
       ASPNETCORE_ENVIRONMENT: Docker
-    networks:
-      - shared
 
   large-electronics-service:
     build:
@@ -177,16 +160,8 @@ services:
     environment:
       #      CONFIG_URI: http://config-server:8050
       ASPNETCORE_ENVIRONMENT: Docker
-    networks:
-      - shared
 
 volumes:
   kafka-data:
   high-value-pgdata:
   large-electronics-pgdata:
-
-networks:
-  shared:
-    driver: bridge
-    external: true
-    name: engine-shared
