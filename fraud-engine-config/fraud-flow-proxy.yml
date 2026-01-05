@@ -1,0 +1,36 @@
+server:
+  port: 8020
+spring:
+  cloud:
+    config:
+      enabled: true
+      import-check:
+        enabled: false
+  kafka:
+    admin:
+      auto-create: true
+    bootstrap-servers: kafka:9092
+    consumer:
+      group-id: fraud-flow-proxy-group
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+      properties:
+        spring.json.trusted.packages: "*"
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+      acks: all
+      retries: 3
+      compression-type: gzip
+      linger-ms: 50
+      batch-size: 32768
+app:
+  topic:
+    something: transactions
+    rule1: flagged.high-value
+    rule2: flagged.large-electronics
+    rule3: flagged.merchant-risk
+    dead-letter: transactions.dead-letter
+  file:
+    classpath: transactions_1000.json

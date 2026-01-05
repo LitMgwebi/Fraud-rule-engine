@@ -1,0 +1,24 @@
+spring:
+  application:
+    name: large-electronics-service
+  kafka:
+    enabled: true
+    bootstrap-servers: kafka:9092
+    group-id: large-electronics-service
+    auto-offset-reset: earliest
+app:
+  topic:
+    input: transactions
+    flagged: flagged.large-electronics
+    dead-letter: transactions.dead-letter
+  rule:
+    threshold:
+      amount: 100000
+      max-stars: 1
+  database:
+    provider: postgres
+    host: large-electronics-db
+    port: 5432
+    name: LargeElectronicsService
+    username: LithiMgwebi
+    password: password
