@@ -84,6 +84,8 @@ Each service is independently deployable and owns its own data.
 
 > .NET services are **pre-published**, so users do not need the .NET SDK to run the system.
 
+> Java services are **built as JARs inside the container** during the Docker build.
+
 ---
 
 ## Running the System
@@ -97,8 +99,9 @@ Each service is independently deployable and owns its own data.
 ### Available Profiles
 
 - `infra` - Kafka, Zookeeper, PostgreSQL databases
-- `Config` - Config Server
-- `infra` - Fraud Flow Proxy and rule services
+- `config` - Config Server
+- `proxy` - Fraud Flow Proxy 
+- `apps` - Rule services
 
 ### Make the run script executable
 
@@ -114,7 +117,7 @@ chmod +x run.sh
 ./run.sh infra
 ```
 Starts Kafka, Zookeeper, and the databases.
-Allow Kafka ~30–60 seconds to stabilise before starting the next stage.
+Allow Kafka ~30–120 seconds to stabilise before starting the next stage.
 
 ### Start Config Server
 
@@ -122,13 +125,22 @@ Allow Kafka ~30–60 seconds to stabilise before starting the next stage.
 ./run.sh config
 ```
 Starts centralized configuration management.
+Allow ~60-120 seconds for the config server to stabilise before starting the next stage.
 
-### Start Application Services
+### Start Proxy
+
+```bash
+./run.sh proxy
+```
+Starts the Fraud Flow Proxy. 
+Allow ~30-60 seconds for the proxy to stabilise before starting the next stage.
+
+### Start Rule Services
 
 ```bash
 ./run.sh apps
 ```
-Starts the Fraud Flow Proxy and all rule services.
+Starts the Fraud Flow Rule services.
 
 ---
 
