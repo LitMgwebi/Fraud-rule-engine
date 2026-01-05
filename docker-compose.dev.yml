@@ -109,7 +109,7 @@ services:
       context: ./fraud-flow-proxy
     image: fraud-flow-proxy
     container_name: fraud-flow-proxy
-    profiles: ["apps"]
+    profiles: ["proxy"]
     ports:
       - "8020:8020"
     healthcheck:
