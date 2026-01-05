@@ -88,7 +88,7 @@ Each service is independently deployable and owns its own data.
 
 ---
 
-## Running the System
+## Running the System on Local Machine
 
 ### Prerequisites
 
@@ -117,7 +117,7 @@ chmod +x run.sh
 ./run.sh infra
 ```
 Starts Kafka, Zookeeper, and the databases.
-Allow Kafka ~30–120 seconds to stabilise before starting the next stage.
+Allow Kafka ~60-180 seconds to stabilise before starting the next stage.
 
 ### Start Config Server
 
@@ -125,7 +125,7 @@ Allow Kafka ~30–120 seconds to stabilise before starting the next stage.
 ./run.sh config
 ```
 Starts centralized configuration management.
-Allow ~60-120 seconds for the config server to stabilise before starting the next stage.
+Allow ~60-180 seconds for the config server to stabilise before starting the next stage.
 
 ### Start Proxy
 
@@ -133,7 +133,7 @@ Allow ~60-120 seconds for the config server to stabilise before starting the nex
 ./run.sh proxy
 ```
 Starts the Fraud Flow Proxy. 
-Allow ~30-60 seconds for the proxy to stabilise before starting the next stage.
+Allow ~60-180 seconds for the proxy to stabilise before starting the next stage.
 
 ### Start Rule Services
 
@@ -141,6 +141,7 @@ Allow ~30-60 seconds for the proxy to stabilise before starting the next stage.
 ./run.sh apps
 ```
 Starts the Fraud Flow Rule services.
+Allow ~30-120 seconds for the proxy to stabilise before starting the next stage.
 
 ---
 
