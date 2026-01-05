@@ -100,7 +100,7 @@ services:
       - ./fraud-engine-config-repo:/fraud-engine-config-repo:delegated
     environment:
       SPRING_PROFILES_ACTIVE: native
-      SPRING_CLOUD_CONFIG_SERVER_NATIVE_SEARCH_LOCATIONS: file:/fraud-engine-config-repo/**
+      SPRING_CLOUD_CONFIG_SERVER_NATIVE_SEARCH_LOCATIONS: file:/fraud-engine-config-repo/
 
   #========= PROXY =========
 
